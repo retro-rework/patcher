@@ -76,6 +76,9 @@ html, body { margin: 0; background: var(--rrp-bg); }
 .rrp-alert-error { background: var(--rrp-error-bg); border: 1px solid var(--rrp-error-border); }
 .rrp-alert-error p:first-child { font-weight: 700; }
 .rrp-alert-info { background: var(--rrp-info-bg); border: 1px solid var(--rrp-accent); }
+.rrp-alert-warn { background: rgba(245, 184, 61, .12); border: 2px solid #f5b83d; }
+.rrp-required .rrp-strong { font-size: 1.05rem; }
+.rrp-required .rrp-btn { margin-top: 6px; }
 
 .rrp-tech { margin-top: 14px; font-size: .8rem; color: var(--rrp-muted); }
 .rrp-tech summary { cursor: pointer; }
