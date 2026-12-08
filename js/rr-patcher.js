@@ -290,7 +290,7 @@
 			const body3 = [];
 			if (step === STEP_DONE) {
 				body3.push(el('a', { class: 'rrp-btn rrp-btn-primary rrp-download', href: this.outputUrl, download: cfg.output.fileName, text: '⬇ ' + this.t('download', { file: cfg.output.fileName }) }));
-				body3.push(el('p', { class: 'rrp-help', text: this.t('downloadHelp') }));
+				body3.push(el('p', { class: 'rrp-help', text: this.local(cfg.downloadHelp) || this.t('downloadHelp') }));
 			}
 			box.appendChild(card(3, 'step3', body3));
 
