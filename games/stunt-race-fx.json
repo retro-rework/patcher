@@ -36,6 +36,21 @@
     "fr": "Ce jeu est fait pour une FXPAK Pro (sd2snes Mk.III) : copiez-le sur sa carte SD, avec les fichiers du dossier « SD » du paquet de la version (cœur FX3 et firmware). Il n'a été réglé et testé que sur console.",
     "en": "This game is made for an FXPAK Pro (sd2snes Mk.III): copy it to its SD card, together with the files from the \"SD\" folder of the release package (FX3 core and firmware). It was tuned and tested on a real console only."
   },
+  "requiredFiles": {
+    "title": {
+      "fr": "Fichiers indispensables pour la carte SD",
+      "en": "Required files for the SD card"
+    },
+    "text": {
+      "fr": "La ROM patchée ne fonctionne qu'avec le cœur FX3 et le firmware modifiés par Retro Rework. Téléchargez ce paquet, puis copiez son dossier « SD » à la racine de la carte de votre FXPAK Pro (mode d'emploi dans Lisez-moi.txt). Sans ces fichiers, le jeu ne fonctionnera pas.",
+      "en": "The patched ROM only works with the FX3 core and firmware modified by Retro Rework. Download this package, then copy its \"SD\" folder to the root of your FXPAK Pro's card (instructions in Lisez-moi.txt). Without these files, the game will not work."
+    },
+    "linkText": {
+      "fr": "Télécharger les fichiers pour la carte SD (zip, GitHub)",
+      "en": "Download the SD card files (zip, GitHub)"
+    },
+    "url": "https://github.com/retro-rework/stunt-race-fx/releases/download/v1.0/Stunt-Race-FX-Retro-Rework-v1.0.zip"
+  },
   "links": {
     "credits": "https://github.com/retro-rework/stunt-race-fx/blob/v1.0/CREDITS.md",
     "release": "https://github.com/retro-rework/stunt-race-fx/releases/tag/v1.0",
