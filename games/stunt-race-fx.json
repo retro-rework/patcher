@@ -37,7 +37,8 @@
     "en": "This game is made for an FXPAK Pro (sd2snes Mk.III): copy it to its SD card, together with the files from the \"SD\" folder of the release package (FX3 core and firmware). It was tuned and tested on a real console only."
   },
   "links": {
-    "credits": "https://github.com/retro-rework/patcher/blob/main/patches/stunt-race-fx/CREDITS.md",
+    "credits": "https://github.com/retro-rework/stunt-race-fx/blob/v1.0/CREDITS.md",
+    "release": "https://github.com/retro-rework/stunt-race-fx/releases/tag/v1.0",
     "gamePage": "https://www.retrorework.com/fiches/stunt-race-fx"
   }
 }
