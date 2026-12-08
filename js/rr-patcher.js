@@ -251,6 +251,15 @@
 			box.appendChild(el('div', { class: 'rrp-head' }, [el('h2', { class: 'rrp-title', text: this.t('title') }), langs]));
 			box.appendChild(el('p', { class: 'rrp-intro', text: this.t('intro') }));
 			box.appendChild(el('p', { class: 'rrp-privacy', text: '🔒 ' + this.t('privacy') }));
+			// Fichiers indispensables en plus de la ROM (facultatif, par jeu) : cfg.requiredFiles = { title, text, linkText, url }.
+			const req = cfg.requiredFiles;
+			const reqBox = (compact) => (req && /^https:\/\//.test(req.url || '')) ? el('div', { class: 'rrp-alert rrp-alert-warn rrp-required', role: 'note' }, [
+				el('p', { class: 'rrp-strong', text: '⚠ ' + this.local(req.title) }),
+				compact ? null : el('p', { text: this.local(req.text) }),
+				el('p', {}, [el('a', { href: req.url, class: 'rrp-btn rrp-btn-primary', text: '⬇ ' + this.local(req.linkText) })])
+			]) : null;
+			const reqTop = reqBox(false);
+			if (reqTop) box.appendChild(reqTop);
 
 			const card = (n, titleKey, content) => el('section', { class: 'rrp-step' + (n === stepIndex ? ' is-current' : '') + (n < stepIndex ? ' is-done' : '') }, [
 				el('div', { class: 'rrp-step-head' }, [el('span', { class: 'rrp-num', text: n < stepIndex ? '✓' : String(n) }), el('h3', { text: this.t(titleKey) })]),
@@ -291,6 +300,8 @@
 			if (step === STEP_DONE) {
 				body3.push(el('a', { class: 'rrp-btn rrp-btn-primary rrp-download', href: this.outputUrl, download: cfg.output.fileName, text: '⬇ ' + this.t('download', { file: cfg.output.fileName }) }));
 				body3.push(el('p', { class: 'rrp-help', text: this.local(cfg.downloadHelp) || this.t('downloadHelp') }));
+				const reqAgain = reqBox(true);
+				if (reqAgain) body3.push(reqAgain);
 			}
 			box.appendChild(card(3, 'step3', body3));
 
