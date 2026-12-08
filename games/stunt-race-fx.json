@@ -1,0 +1,43 @@
+{
+  "id": "stunt-race-fx",
+  "game": "Stunt Race FX",
+  "version": "1.0",
+  "system": "Super Nintendo",
+  "extensions": [
+    ".sfc",
+    ".smc"
+  ],
+  "maxRomSize": 4194816,
+  "copierHeader": 512,
+  "patch": {
+    "url": "patches/stunt-race-fx/Stunt-Race-FX-Retro-Rework-v1.0.bps",
+    "format": "bps",
+    "sha256": "df2a43ff59e0909881f3d529965c965f3989a8e62486452970e9074f2043fe82"
+  },
+  "output": {
+    "fileName": "Stunt Race FX - Retro Rework v1.0.sfc",
+    "sha256": "cced53be1a65c5044252e2b12b6c00bcfb20201a8109efef01550ff4471ec288"
+  },
+  "inputs": [
+    {
+      "id": "usa-rev1",
+      "sha256": "c04d80b84514202ff319384ca20641eb0189e975eed5612915bd9c224b2ab30a",
+      "label": {
+        "fr": "Stunt Race FX (USA) (Rev 1), version originale",
+        "en": "Stunt Race FX (USA) (Rev 1), original version"
+      }
+    }
+  ],
+  "expectedText": {
+    "fr": "Stunt Race FX (USA) (Rev 1)",
+    "en": "Stunt Race FX (USA) (Rev 1)"
+  },
+  "downloadHelp": {
+    "fr": "Ce jeu est fait pour une FXPAK Pro (sd2snes Mk.III) : copiez-le sur sa carte SD, avec les fichiers du dossier « SD » du paquet de la version (cœur FX3 et firmware). Il n'a été réglé et testé que sur console.",
+    "en": "This game is made for an FXPAK Pro (sd2snes Mk.III): copy it to its SD card, together with the files from the \"SD\" folder of the release package (FX3 core and firmware). It was tuned and tested on a real console only."
+  },
+  "links": {
+    "credits": "https://github.com/retro-rework/patcher/blob/main/patches/stunt-race-fx/CREDITS.md",
+    "gamePage": "https://www.retrorework.com/fiches/stunt-race-fx"
+  }
+}
