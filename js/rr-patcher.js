@@ -83,6 +83,137 @@
 		}
 	};
 
+	/* ------------------------------------------------------------------ zip : lecture (entrée), écriture (paquet)
+	 * Facultatif, par jeu :
+	 *   cfg.zipInput = { headerHex, headerSize, parts: [ {crc32}, {interleave:[crc32, crc32]} ] }
+	 *     le visiteur peut donner un zip (ex. jeu de ROM MAME) : ses fichiers sont reconnus par CRC-32 et mis
+	 *     bout à bout (ou entrelacés octet par octet) derrière l'en-tête ; le résultat est identifié par son SHA-256
+	 *     comme n'importe quelle ROM (cfg.inputs).
+	 *   cfg.package = { fileName, files: [ {path, source:'result'} | {path, url, sha256}
+	 *                                       | {path, zip:[ {name, offset, size, step, crc32} ]} ] }
+	 *     le téléchargement est un zip (sans compression) : le jeu patché, des fichiers du dépôt vérifiés par
+	 *     SHA-256, et des zips découpés dans le jeu patché (ex. jeu de ROM MAME), chaque morceau vérifié par CRC-32.
+	 */
+	const CRC_T = new Int32Array(256);
+	for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; CRC_T[n] = c; }
+	function crc32(d) { let c = -1; for (let i = 0; i < d.length; i++) c = CRC_T[(c ^ d[i]) & 0xff] ^ (c >>> 8); return (c ^ -1) >>> 0; }
+	const hex8 = v => ('0000000' + v.toString(16)).slice(-8);
+
+	const RRZip = {
+		isZip(b) { return b.length > 22 && b[0] === 0x50 && b[1] === 0x4b && b[2] === 3 && b[3] === 4; },
+
+		/** Liste les fichiers d'un zip (répertoire central) : { name, crc, method, csize, size, data() }. */
+		list(b) {
+			const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+			let e = -1;
+			for (let i = b.length - 22; i >= Math.max(0, b.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+			if (e < 0) throw rrError('ZIP_READ');
+			const count = dv.getUint16(e + 10, true);
+			let p = dv.getUint32(e + 16, true);
+			const out = [], dec = new TextDecoder();
+			for (let n = 0; n < count; n++) {
+				if (dv.getUint32(p, true) !== 0x02014b50) throw rrError('ZIP_READ');
+				const method = dv.getUint16(p + 10, true), crc = dv.getUint32(p + 16, true);
+				const csize = dv.getUint32(p + 20, true), size = dv.getUint32(p + 24, true);
+				const nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+				const lho = dv.getUint32(p + 42, true);
+				const name = dec.decode(b.subarray(p + 46, p + 46 + nl));
+				out.push({ name, crc, method, csize, size, async data() {
+					const ds = lho + 30 + dv.getUint16(lho + 26, true) + dv.getUint16(lho + 28, true);
+					const raw = b.subarray(ds, ds + csize);
+					let u;
+					if (method === 0) u = raw.slice();
+					else if (method === 8) {
+						if (typeof DecompressionStream !== 'function') throw rrError('BROWSER');
+						u = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+					} else throw rrError('ZIP_READ', {}, 'méthode ' + method);
+					if (u.length !== size || crc32(u) !== crc) throw rrError('ZIP_READ', {}, name + ' : CRC');
+					return u;
+				} });
+				p += 46 + nl + xl + cl;
+			}
+			return out;
+		},
+
+		/** Refait le fichier source d'après cfg.zipInput (fichiers reconnus par CRC-32). */
+		async assemble(b, spec) {
+			const entries = RRZip.list(b), byCrc = {};
+			entries.forEach(x => { byCrc[hex8(x.crc)] = x; });
+			const need = [];
+			spec.parts.forEach(pt => (pt.interleave || [pt.crc32]).forEach(c => need.push(c.toLowerCase())));
+			const missing = need.filter(c => !byCrc[c]);
+			if (missing.length) throw rrError('ZIP_MISSING', { count: missing.length }, 'CRC-32 ' + missing.join(', '));
+			const chunks = [];
+			for (const pt of spec.parts) {
+				if (pt.interleave) {
+					const a = await byCrc[pt.interleave[0].toLowerCase()].data(), c = await byCrc[pt.interleave[1].toLowerCase()].data();
+					if (a.length !== c.length) throw rrError('ZIP_MISSING', { count: 1 });
+					const r = new Uint8Array(a.length * 2);
+					for (let i = 0; i < a.length; i++) { r[2 * i] = a[i]; r[2 * i + 1] = c[i]; }
+					chunks.push(r);
+				} else chunks.push(await byCrc[pt.crc32.toLowerCase()].data());
+			}
+			const head = new Uint8Array(spec.headerSize || spec.headerHex.length / 2);
+			for (let i = 0; i < spec.headerHex.length / 2; i++) head[i] = parseInt(spec.headerHex.substr(2 * i, 2), 16);
+			const total = chunks.reduce((s, c) => s + c.length, head.length), out = new Uint8Array(total);
+			out.set(head, 0);
+			let o = head.length;
+			chunks.forEach(c => { out.set(c, o); o += c.length; });
+			return out;
+		},
+
+		/** Zip sans compression : [{ name, data: Uint8Array }] -> Blob. Date fixe (1/1/2026), noms en UTF-8. */
+		store(files) {
+			const enc = new TextEncoder(), parts = [], central = [];
+			const dosTime = 0, dosDate = ((2026 - 1980) << 9) | (1 << 5) | 1;
+			let offset = 0;
+			for (const f of files) {
+				const name = enc.encode(f.name), crc = crc32(f.data), size = f.data.length;
+				const lh = new DataView(new ArrayBuffer(30));
+				lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 10, true); lh.setUint16(6, 0x0800, true);
+				lh.setUint16(10, dosTime, true); lh.setUint16(12, dosDate, true);
+				lh.setUint32(14, crc, true); lh.setUint32(18, size, true); lh.setUint32(22, size, true); lh.setUint16(26, name.length, true);
+				parts.push(lh.buffer, name, f.data);
+				const ch = new DataView(new ArrayBuffer(46));
+				ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 10, true); ch.setUint16(8, 0x0800, true);
+				ch.setUint16(12, dosTime, true); ch.setUint16(14, dosDate, true);
+				ch.setUint32(16, crc, true); ch.setUint32(20, size, true); ch.setUint32(24, size, true);
+				ch.setUint16(28, name.length, true); ch.setUint32(42, offset, true);
+				central.push(ch.buffer, name);
+				offset += 30 + name.length + size;
+			}
+			const cdSize = central.reduce((s, p) => s + p.byteLength, 0), end = new DataView(new ArrayBuffer(22));
+			end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+			end.setUint32(12, cdSize, true); end.setUint32(16, offset, true);
+			return new Blob(parts.concat(central, [end.buffer]), { type: 'application/zip' });
+		},
+
+		/** Compose le paquet décrit par cfg.package à partir du jeu patché (déjà vérifié). */
+		async buildPackage(cfg, result, baseUrl) {
+			const files = [];
+			for (const f of cfg.package.files) {
+				if (f.source === 'result') files.push({ name: f.path, data: result });
+				else if (f.url) {
+					let res;
+					try { res = await fetch(new URL(f.url, baseUrl), { cache: 'no-cache' }); } catch (e) { throw rrError('PATCH_DOWNLOAD', {}, f.url); }
+					if (!res.ok) throw rrError('PATCH_DOWNLOAD', {}, f.url + ' HTTP ' + res.status);
+					const b = new Uint8Array(await res.arrayBuffer());
+					if (await RRSha256.sha256(b) !== String(f.sha256).toLowerCase()) throw rrError('PATCH_INTEGRITY', {}, f.url);
+					files.push({ name: f.path, data: b });
+				} else if (f.zip) {
+					const inner = f.zip.map(z => {
+						const d = new Uint8Array(z.size);
+						for (let i = 0, o = z.offset; i < z.size; i++, o += z.step || 1) d[i] = result[o];
+						if (hex8(crc32(d)) !== z.crc32.toLowerCase()) throw rrError('RESULT_MISMATCH', {}, z.name + ' : CRC-32');
+						return { name: z.name, data: d };
+					});
+					files.push({ name: f.path, data: new Uint8Array(await RRZip.store(inner).arrayBuffer()) });
+				}
+			}
+			return RRZip.store(files);
+		}
+	};
+
 	/* ------------------------------------------------------------------ interface */
 
 	const STEP_SELECT = 'select', STEP_PREREQ = 'prereq', STEP_READY = 'ready', STEP_DONE = 'done';
@@ -113,10 +244,11 @@
 	let instances = 0;
 
 	class Patcher {
-		constructor(root, cfg, baseUrl) {
+		constructor(root, cfg, baseUrl, opts) {
 			this.root = root; this.cfg = cfg; this.baseUrl = baseUrl;
 			this.uid = 'rrp' + (++instances);   // identifiants HTML uniques (plusieurs patcheurs par page)
-			this.lang = pickLanguage();
+			this.lang = (opts && opts.lang) || pickLanguage();
+			this.onBack = opts && opts.onBack;   // retour au choix de la version (jeu en plusieurs versions)
 			this.configProblems = RRCore.validateConfig(cfg);
 			this.reset();
 		}
@@ -129,6 +261,7 @@
 		t(key, params) {
 			const dict = RR_STRINGS[this.lang] || RR_STRINGS.en;
 			let s = dict[key] != null ? dict[key] : (RR_STRINGS.en[key] || key);
+			if (this.cfg.texts && this.cfg.texts[key]) s = this.local(this.cfg.texts[key]) || s;   // texte propre au jeu (facultatif)
 			const all = Object.assign({ game: this.cfg.game, version: this.cfg.version, extensions: (this.cfg.extensions || []).join(', ') }, params || {});
 			return s.replace(/\{(\w+)\}/g, (m, k) => all[k] != null ? all[k] : m);
 		}
@@ -137,7 +270,7 @@
 		reset() {
 			if (this.outputUrl) URL.revokeObjectURL(this.outputUrl);
 			this.state = { step: STEP_SELECT, busy: false, notes: [], error: null, info: null, input: null, prereqIndex: 0, tech: [] };
-			this.romBytes = null; this.romSha = null; this.workBytes = null; this.output = null; this.outputUrl = null;
+			this.romBytes = null; this.romSha = null; this.workBytes = null; this.output = null; this.outputUrl = null; this.outputName = null;
 			if (this.configProblems.length) { this.fail(rrError('CONFIG_INVALID', {}, this.configProblems.join(' ; '))); return; }
 			this.render();
 		}
@@ -148,10 +281,10 @@
 				UNKNOWN_ROM: ['errUnknown', 'errUnknownHelp'], NOT_ROM: ['errNotRom'], TOO_BIG: ['errTooBig'],
 				PREREQ_WRONG: ['errPrereqWrong'], PATCH_DOWNLOAD: ['errPatchDownload'], PATCH_INTEGRITY: ['errPatchIntegrity'],
 				RESULT_MISMATCH: ['errResult'], SOURCE_ALTERED: ['errResult'], BROWSER: ['errBrowser'],
-				CONFIG_INVALID: ['errConfig']
+				CONFIG_INVALID: ['errConfig'], ZIP_READ: ['errZipRead'], ZIP_MISSING: ['errZipMissing', 'errUnknownHelp']
 			};
 			const keys = map[code] || ['errGeneric'];
-			this.state.error = { keys, params: (err && err.rrParams) || {}, detail: (err && (err.rrDetail || (!code && err.message))) || '' };
+			this.state.error = { keys, params: Object.assign({ expected: this.local(this.cfg.expectedText) || this.cfg.game }, (err && err.rrParams) || {}), detail: (err && (err.rrDetail || (!code && err.message))) || '' };
 			this.state.busy = false;
 			if (!code && global.console) console.error(err);
 			this.render();
@@ -172,7 +305,11 @@
 				if (file.size > (this.cfg.maxRomSize || 67108864)) throw rrError('TOO_BIG');
 				if (file.size < 0x8000) throw rrError('NOT_ROM', { size: formatSize(file.size) });
 				const raw = await this.readFile(file);
-				const { bytes, removed } = RRCore.stripCopierHeader(raw, this.cfg.copierHeader);
+				let bytes, removed = false;
+				if (this.cfg.zipInput && RRZip.isZip(raw)) {
+					bytes = await RRZip.assemble(raw, this.cfg.zipInput);
+					this.state.tech.push(['ZIP', this.t('zipRebuilt', { size: formatSize(bytes.length) })]);
+				} else ({ bytes, removed } = RRCore.stripCopierHeader(raw, this.cfg.copierHeader));
 				const sha = await RRSha256.sha256(bytes);
 				this.state.tech.push(['ROM', `${file.name} — ${formatSize(raw.length)}`], ['SHA-256', sha]);
 				const id = RRCore.identify(this.cfg, sha);
@@ -226,7 +363,15 @@
 				if (sha !== this.cfg.output.sha256) throw rrError('RESULT_MISMATCH', {}, 'SHA-256 ' + sha);
 				if (await RRSha256.sha256(this.romBytes) !== this.romSha) throw rrError('SOURCE_ALTERED');
 				this.output = result;
-				this.outputUrl = URL.createObjectURL(new Blob([result], { type: 'application/octet-stream' }));
+				if (this.cfg.package) {
+					const zip = await RRZip.buildPackage(this.cfg, result, this.baseUrl);
+					this.outputName = this.cfg.package.fileName;
+					this.outputUrl = URL.createObjectURL(zip);
+					this.state.tech.push([this.cfg.package.fileName, formatSize(zip.size)]);
+				} else {
+					this.outputName = this.cfg.output.fileName;
+					this.outputUrl = URL.createObjectURL(new Blob([result], { type: 'application/octet-stream' }));
+				}
 				this.state.step = STEP_DONE; this.state.busy = false;
 				this.state.notes.push(['patchOk']);
 				this.render();
@@ -244,6 +389,9 @@
 			const s = this.state, cfg = this.cfg, step = s.step;
 			const stepIndex = { [STEP_SELECT]: 1, [STEP_PREREQ]: 2, [STEP_READY]: 2, [STEP_DONE]: 3 }[step];
 			const box = el('div', { class: 'rrp' });
+			if (this.onBack)
+				box.appendChild(el('p', { class: 'rrp-back' }, [el('button', { type: 'button', class: 'rrp-btn rrp-btn-ghost', onclick: () => this.onBack(), text: '← ' + this.t('changeVersion') }),
+					el('span', { class: 'rrp-muted', text: ' ' + this.t('variantNow', { system: this.cfg.system || '' }) })]));
 
 			// en-tête : titre + langues
 			const langs = el('div', { class: 'rrp-langs', role: 'group', 'aria-label': this.t('langLabel') },
@@ -298,7 +446,7 @@
 			// Étape 3
 			const body3 = [];
 			if (step === STEP_DONE) {
-				body3.push(el('a', { class: 'rrp-btn rrp-btn-primary rrp-download', href: this.outputUrl, download: cfg.output.fileName, text: '⬇ ' + this.t('download', { file: cfg.output.fileName }) }));
+				body3.push(el('a', { class: 'rrp-btn rrp-btn-primary rrp-download', href: this.outputUrl, download: this.outputName, text: '⬇ ' + this.t('download', { file: this.outputName }) }));
 				body3.push(el('p', { class: 'rrp-help', text: this.local(cfg.downloadHelp) || this.t('downloadHelp') }));
 				const reqAgain = reqBox(true);
 				if (reqAgain) body3.push(reqAgain);
@@ -335,6 +483,54 @@
 	}
 	if (typeof ResizeObserver === 'function') new ResizeObserver(postHeight).observe(document.documentElement);
 
+	/* Jeu en plusieurs versions (ex. cartouche / CD) : games/<jeu>.json contient
+	 *   "variants": [ { id, config: '<id du JSON de la version>', icon, label{fr,en}, description{fr,en} } ]
+	 * Le visiteur choisit d'abord sa version, puis le patcheur habituel de cette version s'affiche.
+	 * ?variant=<id> ouvre directement une version. */
+	class VariantChooser {
+		constructor(root, cfg, baseUrl) {
+			this.root = root; this.cfg = cfg; this.baseUrl = baseUrl; this.lang = pickLanguage();
+		}
+		setLang(lang) { this.lang = lang; try { localStorage.setItem('rr-patcher-lang', lang); } catch (e) { /* stockage indisponible */ } this.render(); }
+		setParam(id) {
+			try { const u = new URL(location.href); if (id) u.searchParams.set('variant', id); else u.searchParams.delete('variant'); history.replaceState(null, '', u); } catch (e) { /* adresse non modifiable */ }
+		}
+		async open(v) {
+			try {
+				const res = await fetch(new URL('games/' + v.config + '.json', this.baseUrl), { cache: 'no-cache' });
+				if (!res.ok) throw new Error('config HTTP ' + res.status);
+				const cfg = await res.json();
+				this.setParam(v.id);
+				const p = new Patcher(this.root, cfg, this.baseUrl, { lang: this.lang, onBack: () => { this.lang = p.lang; if (p.outputUrl) URL.revokeObjectURL(p.outputUrl); this.setParam(null); this.render(); } });
+				this.root.rrPatcher = p;
+			} catch (e) {
+				this.root.textContent = 'Retro Rework Patcher : configuration introuvable / configuration not found.';
+				throw e;
+			}
+		}
+		render() {
+			const box = el('div', { class: 'rrp' });
+			const langs = el('div', { class: 'rrp-langs', role: 'group', 'aria-label': this.t('langLabel') },
+				RR_LANGUAGES.map(l => el('button', { type: 'button', class: 'rrp-lang' + (l === this.lang ? ' is-active' : ''), 'aria-pressed': l === this.lang ? 'true' : 'false', text: l.toUpperCase(), onclick: () => this.setLang(l) })));
+			box.appendChild(el('div', { class: 'rrp-head' }, [el('h2', { class: 'rrp-title', text: this.t('title') }), langs]));
+			box.appendChild(el('p', { class: 'rrp-intro', text: this.t('chooseVersionIntro') }));
+			box.appendChild(el('p', { class: 'rrp-privacy', text: '🔒 ' + this.t('privacy') }));
+			box.appendChild(el('div', { class: 'rrp-variants' }, this.cfg.variants.map(v =>
+				el('button', { type: 'button', class: 'rrp-variant', onclick: () => this.open(v) }, [
+					v.icon ? el('span', { class: 'rrp-variant-icon', 'aria-hidden': 'true', text: v.icon }) : null,
+					el('span', { class: 'rrp-variant-label', text: this.local(v.label) }),
+					el('span', { class: 'rrp-variant-desc', text: this.local(v.description) })
+				]))));
+			if (this.cfg.links && this.cfg.links.credits)
+				box.appendChild(el('p', { class: 'rrp-foot' }, [el('a', { href: this.cfg.links.credits, target: '_blank', rel: 'noopener noreferrer', text: this.t('credits') + ' ↗' })]));
+			this.root.replaceChildren(box);
+			this.root.setAttribute('lang', this.lang);
+			postHeight();
+		}
+	}
+	VariantChooser.prototype.t = Patcher.prototype.t;
+	VariantChooser.prototype.local = Patcher.prototype.local;
+
 	async function mount(root, options) {
 		const opts = options || {};
 		const baseUrl = opts.baseUrl || document.baseURI;
@@ -343,6 +539,13 @@
 			const res = await fetch(new URL(opts.configUrl, baseUrl), { cache: 'no-cache' });
 			if (!res.ok) throw new Error('config HTTP ' + res.status);
 			const cfg = await res.json();
+			if (Array.isArray(cfg.variants) && cfg.variants.length) {
+				const chooser = new VariantChooser(root, cfg, baseUrl);
+				const want = new URLSearchParams(location.search).get('variant');
+				const v = cfg.variants.find(x => x.id === want);
+				if (v) await chooser.open(v); else chooser.render();
+				return chooser;
+			}
 			const p = new Patcher(root, cfg, baseUrl);
 			root.rrPatcher = p;
 			return p;

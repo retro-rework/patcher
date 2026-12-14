@@ -42,7 +42,13 @@ window.RR_STRINGS = {
 		errConfig: 'Le patch de ce jeu n’est pas disponible pour le moment : les informations qui permettent de vérifier le résultat sont incomplètes. Aucun fichier ne sera créé. Merci de réessayer plus tard ou de prévenir Retro Rework.',
 		details: 'Détails techniques',
 		credits: 'Crédits et informations',
-		langLabel: 'Langue'
+		langLabel: 'Langue',
+		chooseVersionIntro: 'Ce jeu existe en plusieurs versions. Choisissez celle que vous possédez.',
+		changeVersion: 'Changer de version',
+		variantNow: 'Version : {system}',
+		zipRebuilt: 'jeu refait à partir du zip ({size})',
+		errZipRead: 'Ce zip est illisible ou endommagé ({detail}).',
+		errZipMissing: 'Ce zip ne contient pas tous les fichiers du jeu attendu ({count} manquant(s)).'
 	},
 	en: {
 		title: 'Build your {game} Retro Rework v{version}',
@@ -82,6 +88,12 @@ window.RR_STRINGS = {
 		errConfig: 'The patch for this game is not available right now: the information needed to verify the result is incomplete. No file will be created. Please try again later or let Retro Rework know.',
 		details: 'Technical details',
 		credits: 'Credits and information',
-		langLabel: 'Language'
+		langLabel: 'Language',
+		chooseVersionIntro: 'This game exists in several versions. Choose the one you own.',
+		changeVersion: 'Change version',
+		variantNow: 'Version: {system}',
+		zipRebuilt: 'game rebuilt from the zip ({size})',
+		errZipRead: 'This zip cannot be read or is damaged ({detail}).',
+		errZipMissing: 'This zip does not contain all the files of the expected game ({count} missing).'
 	}
 };
