@@ -1,7 +1,7 @@
 {
   "id": "stunt-race-fx",
   "game": "Stunt Race FX",
-  "version": "1.0",
+  "version": "1.1",
   "system": "Super Nintendo",
   "extensions": [
     ".sfc",
@@ -10,13 +10,13 @@
   "maxRomSize": 4194816,
   "copierHeader": 512,
   "patch": {
-    "url": "patches/stunt-race-fx/Stunt-Race-FX-Retro-Rework-v1.0.bps",
+    "url": "patches/stunt-race-fx/Stunt-Race-FX-Retro-Rework-v1.1.bps",
     "format": "bps",
-    "sha256": "df2a43ff59e0909881f3d529965c965f3989a8e62486452970e9074f2043fe82"
+    "sha256": "de76f873417621da2e2233df48be9acafcc03237df33534dc949e4f5058a6630"
   },
   "output": {
-    "fileName": "Stunt Race FX - Retro Rework v1.0.sfc",
-    "sha256": "cced53be1a65c5044252e2b12b6c00bcfb20201a8109efef01550ff4471ec288"
+    "fileName": "Stunt Race FX - Retro Rework v1.1.sfc",
+    "sha256": "914cefdbf3c9033dfe225f1ae5b3505b9816e667d0862f427dc3bd24b116a778"
   },
   "inputs": [
     {
@@ -49,11 +49,11 @@
       "fr": "Télécharger les fichiers pour la carte SD (zip, GitHub)",
       "en": "Download the SD card files (zip, GitHub)"
     },
-    "url": "https://github.com/retro-rework/stunt-race-fx/releases/download/v1.0/Stunt-Race-FX-Retro-Rework-v1.0.zip"
+    "url": "https://github.com/retro-rework/stunt-race-fx/releases/download/v1.1/Stunt-Race-FX-Retro-Rework-v1.1.zip"
   },
   "links": {
-    "credits": "https://github.com/retro-rework/stunt-race-fx/blob/v1.0/CREDITS.md",
-    "release": "https://github.com/retro-rework/stunt-race-fx/releases/tag/v1.0",
+    "credits": "https://github.com/retro-rework/stunt-race-fx/blob/v1.1/CREDITS.md",
+    "release": "https://github.com/retro-rework/stunt-race-fx/releases/tag/v1.1",
     "gamePage": "https://www.retrorework.com/fiches/stunt-race-fx"
   }
 }
