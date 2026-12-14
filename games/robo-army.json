@@ -1,0 +1,37 @@
+{
+  "id": "robo-army",
+  "game": "Robo Army",
+  "version": "1.0",
+  "variants": [
+    {
+      "id": "cart",
+      "config": "robo-army-cart",
+      "icon": "▭",
+      "label": {
+        "fr": "Cartouche AES / MVS",
+        "en": "AES / MVS cartridge"
+      },
+      "description": {
+        "fr": "MiSTer, NeoSD sur console AES ou MVS, MAME. Il vous faut le jeu de ROM MAME « roboarmy.zip ».",
+        "en": "MiSTer, NeoSD on an AES or MVS console, MAME. You need the MAME ROM set \"roboarmy.zip\"."
+      }
+    },
+    {
+      "id": "cd",
+      "config": "robo-army-cd",
+      "icon": "◎",
+      "label": {
+        "fr": "Neo Geo CD",
+        "en": "Neo Geo CD"
+      },
+      "description": {
+        "fr": "CD gravé pour Neo Geo CD, CDZ ou CDX, MiSTer, MAME. Il vous faut l'image Redump .cue/.bin du jeu.",
+        "en": "Burned CD for a Neo Geo CD, CDZ or CDX, MiSTer, MAME. You need the game's Redump .cue/.bin image."
+      }
+    }
+  ],
+  "links": {
+    "credits": "https://github.com/retro-rework/robo-army/blob/v1.0/CREDITS.md",
+    "release": "https://github.com/retro-rework/robo-army/releases/tag/v1.0"
+  }
+}

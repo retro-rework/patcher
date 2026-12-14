@@ -1,0 +1,70 @@
+{
+  "id": "robo-army-cd",
+  "game": "Robo Army",
+  "version": "1.0",
+  "system": "Neo Geo CD",
+  "extensions": [
+    ".bin"
+  ],
+  "maxRomSize": 33554432,
+  "patch": {
+    "url": "patches/robo-army/Robo-Army-Retro-Rework-v1.0-NeoGeoCD.bps",
+    "format": "bps",
+    "sha256": "d01160344ba818d5dc3db8af7d96c2b885ff7ff3f56864a1349d5f1f0ec4212e"
+  },
+  "output": {
+    "fileName": "Robo Army Retro Rework (Track 01).bin",
+    "sha256": "fb90357bf8aed7e9c2ae54a611985d6f56a20283f19149e6d0aeecc0a4195508"
+  },
+  "inputs": [
+    {
+      "id": "redump-jp",
+      "sha256": "796720002ffff669823ebf7d11dc836dacee274fb8964344cd4846ae9e57b9fe",
+      "label": {
+        "fr": "piste 1 de Robo Army (Japan) (En,Ja), image Redump",
+        "en": "track 1 of Robo Army (Japan) (En,Ja), Redump image"
+      }
+    }
+  ],
+  "expectedText": {
+    "fr": "« Robo Army (Japan) (En,Ja) (Track 01).bin » de l'image Redump",
+    "en": "\"Robo Army (Japan) (En,Ja) (Track 01).bin\" from the Redump image"
+  },
+  "texts": {
+    "step1": {
+      "fr": "Sélectionner la piste 1 du CD original",
+      "en": "Select track 1 of the original CD"
+    },
+    "step1Help": {
+      "fr": "Choisissez le fichier « Robo Army (Japan) (En,Ja) (Track 01).bin » de votre image Redump .cue/.bin. Les pistes audio ne changent pas : gardez-les.",
+      "en": "Choose the file \"Robo Army (Japan) (En,Ja) (Track 01).bin\" from your Redump .cue/.bin image. The audio tracks do not change: keep them."
+    }
+  },
+  "package": {
+    "fileName": "Robo Army - Retro Rework v1.0 (Neo Geo CD).zip",
+    "files": [
+      {
+        "path": "Robo Army Retro Rework (Track 01).bin",
+        "source": "result"
+      },
+      {
+        "path": "Robo Army Retro Rework.cue",
+        "url": "patches/robo-army/Robo Army Retro Rework (Neo Geo CD).cue",
+        "sha256": "d7078cd24d46eabcfcd18c9d2044491ed17f737d1edacaf87a1edb08c65c8aa6"
+      },
+      {
+        "path": "Lisez-moi.txt",
+        "url": "patches/robo-army/Lisez-moi-NeoGeoCD.txt",
+        "sha256": "a5c183dd07160e0ea596521a0851de2ad8b50acf93221550042d92fc368086aa"
+      }
+    ]
+  },
+  "downloadHelp": {
+    "fr": "Décompressez ce zip dans le dossier de votre image Redump, à côté des pistes audio d'origine, puis ouvrez « Robo Army Retro Rework.cue » : gravure (ImgBurn, mode « Write image file to disc ») pour Neo Geo CD, CDZ ou CDX, MiSTer (cœur Neo Geo) ou MAME (après chdman). Mode d'emploi dans Lisez-moi.txt.",
+    "en": "Unzip this file into the folder of your Redump image, next to the original audio tracks, then open \"Robo Army Retro Rework.cue\": burn it (ImgBurn, \"Write image file to disc\" mode) for a Neo Geo CD, CDZ or CDX, or use it with MiSTer (Neo Geo core) or MAME (after chdman). Instructions in Lisez-moi.txt."
+  },
+  "links": {
+    "credits": "https://github.com/retro-rework/robo-army/blob/v1.0/CREDITS.md",
+    "release": "https://github.com/retro-rework/robo-army/releases/tag/v1.0"
+  }
+}

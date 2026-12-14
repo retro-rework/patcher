@@ -1,0 +1,214 @@
+{
+  "id": "robo-army-cart",
+  "game": "Robo Army",
+  "version": "1.0",
+  "system": "Neo Geo AES / MVS",
+  "extensions": [
+    ".zip",
+    ".neo"
+  ],
+  "maxRomSize": 16777216,
+  "patch": {
+    "url": "patches/robo-army/Robo-Army-Retro-Rework-v1.0-AES-MVS.bps",
+    "format": "bps",
+    "sha256": "d11d1f07b72518f9b17e86d8ebdfd0a474cbe890b4c756a9cb3fb0c41123ada8"
+  },
+  "output": {
+    "fileName": "Robo Army - Retro Rework v1.0.neo",
+    "sha256": "5ef2f5021d248147253c21cdbc7f724ae93a07062608ec4906e2ede6bf0678e8"
+  },
+  "inputs": [
+    {
+      "id": "set1",
+      "sha256": "980307ac14abffe1106fea93fe149cf0b3b03536b495edb33df6761e018080de",
+      "label": {
+        "fr": "Robo Army (set 1), version originale",
+        "en": "Robo Army (set 1), original version"
+      }
+    }
+  ],
+  "zipInput": {
+    "headerHex": "4e454f01000008000000020000000200000020000000000000003000c7070000020000008800000032000000526f626f2041726d79000000000000000000000000000000000000000000000000534e4b0000000000000000000000000000",
+    "headerSize": 4096,
+    "parts": [
+      {
+        "crc32": "cd11cbd4"
+      },
+      {
+        "crc32": "ac0daa1b"
+      },
+      {
+        "crc32": "35ec952d"
+      },
+      {
+        "crc32": "63791533"
+      },
+      {
+        "crc32": "eb95de70"
+      },
+      {
+        "interleave": [
+          "97984c6c",
+          "65773122"
+        ]
+      },
+      {
+        "interleave": [
+          "40adfccd",
+          "462571de"
+        ]
+      }
+    ]
+  },
+  "expectedText": {
+    "fr": "« roboarmy.zip » de MAME (Robo Army, set 1)",
+    "en": "MAME \"roboarmy.zip\" (Robo Army, set 1)"
+  },
+  "texts": {
+    "step1": {
+      "fr": "Sélectionner le jeu original",
+      "en": "Select the original game"
+    },
+    "step1Help": {
+      "fr": "Choisissez le jeu de ROM MAME « roboarmy.zip » (sans le décompresser), ou le fichier .neo d'origine.",
+      "en": "Choose the MAME ROM set \"roboarmy.zip\" (do not unzip it), or the original .neo file."
+    }
+  },
+  "package": {
+    "fileName": "Robo Army - Retro Rework v1.0 (AES-MVS).zip",
+    "files": [
+      {
+        "path": "Robo Army - Retro Rework v1.0.neo",
+        "source": "result"
+      },
+      {
+        "path": "MAME/roms/roboarmyrw.zip",
+        "zip": [
+          {
+            "name": "032rw-p1.p1",
+            "offset": 4096,
+            "size": 1048576,
+            "step": 1,
+            "crc32": "06c051af"
+          },
+          {
+            "name": "032-s1.s1",
+            "offset": 1052672,
+            "size": 131072,
+            "step": 1,
+            "crc32": "ac0daa1b"
+          },
+          {
+            "name": "032-m1.m1",
+            "offset": 1183744,
+            "size": 131072,
+            "step": 1,
+            "crc32": "35ec952d"
+          },
+          {
+            "name": "032-v1.v1",
+            "offset": 1314816,
+            "size": 1048576,
+            "step": 1,
+            "crc32": "63791533"
+          },
+          {
+            "name": "032-v2.v2",
+            "offset": 2363392,
+            "size": 1048576,
+            "step": 1,
+            "crc32": "eb95de70"
+          },
+          {
+            "name": "032-c1.c1",
+            "offset": 3411968,
+            "size": 1048576,
+            "step": 2,
+            "crc32": "97984c6c"
+          },
+          {
+            "name": "032-c2.c2",
+            "offset": 3411969,
+            "size": 1048576,
+            "step": 2,
+            "crc32": "65773122"
+          },
+          {
+            "name": "032-c3.c3",
+            "offset": 5509120,
+            "size": 524288,
+            "step": 2,
+            "crc32": "40adfccd"
+          },
+          {
+            "name": "032-c4.c4",
+            "offset": 5509121,
+            "size": 524288,
+            "step": 2,
+            "crc32": "462571de"
+          },
+          {
+            "name": "032rw-c5.c5",
+            "offset": 6557696,
+            "size": 524288,
+            "step": 2,
+            "crc32": "8323e889"
+          },
+          {
+            "name": "032rw-c6.c6",
+            "offset": 6557697,
+            "size": 524288,
+            "step": 2,
+            "crc32": "86f2b3a4"
+          },
+          {
+            "name": "032rw-c7.c7",
+            "offset": 7606272,
+            "size": 524288,
+            "step": 2,
+            "crc32": "218b34c5"
+          },
+          {
+            "name": "032rw-c8.c8",
+            "offset": 7606273,
+            "size": 524288,
+            "step": 2,
+            "crc32": "d0cb0121"
+          },
+          {
+            "name": "032rw-c9.c9",
+            "offset": 8654848,
+            "size": 524288,
+            "step": 2,
+            "crc32": "38dd8d57"
+          },
+          {
+            "name": "032rw-c10.c10",
+            "offset": 8654849,
+            "size": 524288,
+            "step": 2,
+            "crc32": "4434417b"
+          }
+        ]
+      },
+      {
+        "path": "MAME/hash/neogeo.xml",
+        "url": "patches/robo-army/mame-hash-neogeo.xml",
+        "sha256": "54be95174c88b7d96ce038977ba855e7b83184d5482fa440f341ddd5fd3ad67a"
+      },
+      {
+        "path": "Lisez-moi.txt",
+        "url": "patches/robo-army/Lisez-moi-AES-MVS.txt",
+        "sha256": "10d5336273655590728f84da0390b18278f0778dd3e691f1d300c3e864601521"
+      }
+    ]
+  },
+  "downloadHelp": {
+    "fr": "Le zip contient le jeu au format .neo, pour MiSTer (cœur Neo Geo) et pour la NeoSD sur une console AES ou MVS, et un dossier MAME (jeu « roboarmyrw » et sa liste hash/neogeo.xml, version 0.289). Mode d'emploi dans Lisez-moi.txt.",
+    "en": "The zip holds the game as a .neo file, for MiSTer (Neo Geo core) and for the NeoSD on an AES or MVS console, plus a MAME folder (game \"roboarmyrw\" and its hash/neogeo.xml list, version 0.289). Instructions in Lisez-moi.txt."
+  },
+  "links": {
+    "credits": "https://github.com/retro-rework/robo-army/blob/v1.0/CREDITS.md",
+    "release": "https://github.com/retro-rework/robo-army/releases/tag/v1.0"
+  }
+}
