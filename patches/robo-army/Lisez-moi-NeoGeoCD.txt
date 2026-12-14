@@ -1,0 +1,32 @@
+Robo Army - Retro Rework v1.0 (Neo Geo CD)
+==========================================
+
+FRANÇAIS
+
+Ce zip contient la piste 1 (données) de Robo Army Retro Rework et son fichier .cue.
+Les 14 pistes audio ne changent pas : le .cue utilise celles de votre image Redump,
+« Robo Army (Japan) (En,Ja) (Track 02).bin » à « (Track 15).bin ».
+
+  1. Décompressez ce zip dans le dossier de votre image Redump (à côté des pistes audio).
+  2. Ouvrez « Robo Army Retro Rework.cue » :
+     - Gravure pour Neo Geo CD, CDZ ou CDX : ImgBurn, mode « Write image file to disc »,
+       en choisissant ce .cue (pas le mode « Build »). Le .cue garde les sous-index de la piste 1,
+       comme le disque d'origine.
+     - MiSTer (cœur Neo Geo, mode CD) : copiez le .cue et toutes les pistes dans un même dossier.
+     - MAME : chdman createcd -i "Robo Army Retro Rework.cue" -o roboarmyrw.chd,
+       puis : mame neocdz -cdrm roboarmyrw.chd
+
+ENGLISH
+
+This zip holds track 1 (data) of Robo Army Retro Rework and its .cue file.
+The 14 audio tracks do not change: the .cue uses the ones from your Redump image,
+"Robo Army (Japan) (En,Ja) (Track 02).bin" to "(Track 15).bin".
+
+  1. Unzip this file into the folder of your Redump image (next to the audio tracks).
+  2. Open "Robo Army Retro Rework.cue":
+     - Burning for a Neo Geo CD, CDZ or CDX: ImgBurn, "Write image file to disc" mode,
+       choosing this .cue (not "Build" mode). The .cue keeps the track 1 sub-indexes,
+       like the original disc.
+     - MiSTer (Neo Geo core, CD mode): put the .cue and all the tracks in one folder.
+     - MAME: chdman createcd -i "Robo Army Retro Rework.cue" -o roboarmyrw.chd,
+       then: mame neocdz -cdrm roboarmyrw.chd

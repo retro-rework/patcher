@@ -1,0 +1,30 @@
+Robo Army - Retro Rework v1.0 (cartouche AES / MVS)
+=====================================================
+
+FRANÇAIS
+
+Robo Army - Retro Rework v1.0.neo
+  - MiSTer : copiez-le dans le dossier du cœur Neo Geo (games/NeoGeo).
+  - NeoSD (console AES ou MVS) : copiez-le sur la carte SD.
+  - Autres émulateurs et cartouches flash qui lisent le format .neo.
+
+Dossier MAME (testé avec MAME 0.289)
+  1. Copiez MAME/roms/roboarmyrw.zip dans le dossier roms de MAME.
+     Les BIOS aes.zip / neogeo.zip et le jeu d'origine roboarmy.zip doivent y être aussi.
+  2. Faites une copie de sauvegarde de hash/neogeo.xml dans le dossier de MAME,
+     puis remplacez-le par MAME/hash/neogeo.xml (la liste de MAME 0.289 avec le jeu roboarmyrw en plus).
+  3. Lancez : mame aes roboarmyrw   (ou : mame neogeo roboarmyrw)
+
+ENGLISH
+
+Robo Army - Retro Rework v1.0.neo
+  - MiSTer: copy it to the Neo Geo core folder (games/NeoGeo).
+  - NeoSD (AES or MVS console): copy it to the SD card.
+  - Other emulators and flash carts that read the .neo format.
+
+MAME folder (tested with MAME 0.289)
+  1. Copy MAME/roms/roboarmyrw.zip to MAME's roms folder.
+     The aes.zip / neogeo.zip BIOS and the original roboarmy.zip must be there too.
+  2. Back up hash/neogeo.xml in your MAME folder,
+     then replace it with MAME/hash/neogeo.xml (the MAME 0.289 list plus the roboarmyrw game).
+  3. Run: mame aes roboarmyrw   (or: mame neogeo roboarmyrw)
