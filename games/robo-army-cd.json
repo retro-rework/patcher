@@ -55,13 +55,13 @@
       {
         "path": "Lisez-moi.txt",
         "url": "patches/robo-army/Lisez-moi-NeoGeoCD.txt",
-        "sha256": "a5c183dd07160e0ea596521a0851de2ad8b50acf93221550042d92fc368086aa"
+        "sha256": "759e8058e44a85dc9bc00a83222829b82f63203422be98d0ed4a34f9fa859d8c"
       }
     ]
   },
   "downloadHelp": {
-    "fr": "Décompressez ce zip dans le dossier de votre image Redump, à côté des pistes audio d'origine, puis ouvrez « Robo Army Retro Rework.cue » : gravure (ImgBurn, mode « Write image file to disc ») pour Neo Geo CD, CDZ ou CDX, MiSTer (cœur Neo Geo) ou MAME (après chdman). Mode d'emploi dans Lisez-moi.txt.",
-    "en": "Unzip this file into the folder of your Redump image, next to the original audio tracks, then open \"Robo Army Retro Rework.cue\": burn it (ImgBurn, \"Write image file to disc\" mode) for a Neo Geo CD, CDZ or CDX, or use it with MiSTer (Neo Geo core) or MAME (after chdman). Instructions in Lisez-moi.txt."
+    "fr": "Décompressez ce zip dans le dossier de votre image Redump, à côté des pistes audio d'origine, puis ouvrez « Robo Army Retro Rework.cue » : gravure (ImgBurn, mode « Write image file to disc ») pour Neo Geo CD ou CDZ, MiSTer (cœur Neo Geo) ou MAME (après chdman). Mode d'emploi dans Lisez-moi.txt.",
+    "en": "Unzip this file into the folder of your Redump image, next to the original audio tracks, then open \"Robo Army Retro Rework.cue\": burn it (ImgBurn, \"Write image file to disc\" mode) for a Neo Geo CD or CDZ, or use it with MiSTer (Neo Geo core) or MAME (after chdman). Instructions in Lisez-moi.txt."
   },
   "links": {
     "credits": "https://github.com/retro-rework/robo-army/blob/v1.0/CREDITS.md",

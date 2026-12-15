@@ -25,8 +25,8 @@
         "en": "Neo Geo CD"
       },
       "description": {
-        "fr": "CD gravé pour Neo Geo CD, CDZ ou CDX, MiSTer, MAME. Il vous faut l'image Redump .cue/.bin du jeu.",
-        "en": "Burned CD for a Neo Geo CD, CDZ or CDX, MiSTer, MAME. You need the game's Redump .cue/.bin image."
+        "fr": "CD gravé pour Neo Geo CD ou CDZ, MiSTer, MAME. Il vous faut l'image Redump .cue/.bin du jeu.",
+        "en": "Burned CD for a Neo Geo CD or CDZ, MiSTer, MAME. You need the game's Redump .cue/.bin image."
       }
     }
   ],
